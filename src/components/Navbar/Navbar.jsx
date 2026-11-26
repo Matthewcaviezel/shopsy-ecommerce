@@ -26,10 +26,11 @@ const DropdownLinks = [
 ];
 
 const Navbar = ({
-  handleOrderPopup,
   searchQuery = "",
   setSearchQuery,
   onSelectProduct,
+  cartCount = 0,
+  onCartClick,
 }) => {
   // Dark mode
   const [darkMode, setDarkMode] = useState(() => {
@@ -46,41 +47,43 @@ const Navbar = ({
     }
   }, [darkMode]);
 
-  // Filter produk berdasarkan teks pencarian
+  // Search results
   const searchResults = ProductsData.filter((product) =>
     product.title
       .toLowerCase()
       .includes(searchQuery.trim().toLowerCase())
   ).slice(0, 6);
 
-  // Ketika salah satu hasil pencarian diklik
+  const formatPrice = (price) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(price);
+
+  // Pilih produk dari Search
   const handleProductClick = (product) => {
-    if (onSelectProduct) {
-      onSelectProduct(product.title);
-    } else {
-      setSearchQuery?.(product.title);
-    }
+    onSelectProduct?.(product);
+    setSearchQuery?.("");
   };
 
   return (
-    <div className="relative z-40 shadow-md bg-amber-400 dark:bg-gray-900 dark:text-white transition-colors duration-300">
+    <div className="relative z-40 bg-amber-400 shadow-md transition-colors duration-300 dark:bg-gray-900 dark:text-white">
 
-      {/* Upper Navbar */}
-      <div className="bg-amber-400 dark:bg-gray-900 px-4 py-2 sm:px-8">
+      {/* UPPER NAVBAR */}
+      <div className="bg-amber-400 px-4 py-2 dark:bg-gray-900 sm:px-8">
         <div className="container mx-auto flex items-center justify-between gap-3">
 
-          {/* Logo */}
-          <div>
-            <a
-              href="#"
-              className="flex items-center gap-2 text-2xl font-bold sm:text-3xl"
-            >
-              <img src={Logo} alt="Shopsy Logo" className="w-10" />
-              <span>Shopsy</span>
-            </a>
-          </div>
+          {/* LOGO */}
+          <a
+            href="#"
+            className="flex items-center gap-2 text-2xl font-bold sm:text-3xl"
+          >
+            <img src={Logo} alt="Shopsy Logo" className="w-10" />
+            <span>Shopsy</span>
+          </a>
 
-          {/* Search */}
+          {/* SEARCH */}
           <div className="relative hidden sm:block">
             <input
               type="text"
@@ -96,15 +99,8 @@ const Navbar = ({
               "
             />
 
-            <FaSearch
-              className="
-                absolute right-3 top-1/2
-                -translate-y-1/2
-                text-gray-500 dark:text-gray-300
-              "
-            />
+            <FaSearch className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-300" />
 
-            {/* Search Results Dropdown */}
             {searchQuery.trim() !== "" && (
               <div
                 className="
@@ -131,19 +127,20 @@ const Navbar = ({
                       <img
                         src={product.img}
                         alt={product.title}
-                        className="
-                          h-14 w-14 flex-shrink-0 rounded-md
-                          bg-gray-100 object-cover
-                        "
+                        className="h-14 w-14 flex-shrink-0 rounded-md bg-gray-100 object-cover"
                       />
 
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">
                           {product.title}
                         </p>
 
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-300">
-                          Rating: {product.rating} ★
+                          {product.category}
+                        </p>
+
+                        <p className="mt-1 text-sm font-medium text-orange-500">
+                          {formatPrice(product.price)}
                         </p>
                       </div>
                     </button>
@@ -157,7 +154,7 @@ const Navbar = ({
             )}
           </div>
 
-          {/* Dark Mode Button */}
+          {/* DARK MODE */}
           <button
             onClick={() => setDarkMode((prev) => !prev)}
             className="
@@ -175,14 +172,15 @@ const Navbar = ({
             )}
           </button>
 
-          {/* Order Button */}
+          {/* CART BUTTON */}
           <button
-            onClick={handleOrderPopup}
+            onClick={onCartClick}
             className="
-              group flex flex-shrink-0 items-center gap-2
+              group relative flex flex-shrink-0 items-center gap-2
               rounded-full bg-blue-900 px-3 py-2
               text-white transition-all duration-300 hover:bg-blue-800
             "
+            aria-label="Open shopping cart"
           >
             <span
               className="
@@ -192,30 +190,36 @@ const Navbar = ({
                 group-hover:max-w-[60px] group-hover:opacity-100
               "
             >
-              Order
+              Cart
             </span>
 
             <FaShoppingCart className="text-lg" />
+
+            {cartCount > 0 && (
+              <span
+                className="
+                  absolute -right-2 -top-2 flex h-5 min-w-5
+                  items-center justify-center rounded-full
+                  bg-red-500 px-1 text-xs font-bold text-white
+                  ring-2 ring-amber-400 dark:ring-gray-900
+                "
+              >
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
           </button>
         </div>
       </div>
 
-      {/* Lower Navbar */}
+      {/* LOWER NAVBAR */}
       <div
         data-aos="zoom-in"
-        className="
-          border-t border-gray-200 bg-white
-          dark:border-gray-700 dark:bg-gray-800
-        "
+        className="border-t border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
       >
         <div className="container mx-auto">
-          <ul
-            className="
-              hidden items-center justify-center gap-8 py-2
-              sm:flex
-            "
-          >
-            {/* Main Menu */}
+          <ul className="hidden items-center justify-center gap-8 py-2 sm:flex">
+
+            {/* MAIN MENU */}
             {Menu.map((data) => (
               <li key={data.id}>
                 <a
@@ -232,7 +236,7 @@ const Navbar = ({
               </li>
             ))}
 
-            {/* Dropdown Menu */}
+            {/* TRENDING DROPDOWN */}
             <li className="group relative cursor-pointer">
               <a
                 href="#"
@@ -245,16 +249,9 @@ const Navbar = ({
                 "
               >
                 Trending Products
-
-                <FaCaretDown
-                  className="
-                    transition-transform duration-200
-                    group-hover:rotate-180
-                  "
-                />
+                <FaCaretDown className="transition-transform duration-200 group-hover:rotate-180" />
               </a>
 
-              {/* Dropdown Content */}
               <div
                 className="
                   invisible absolute left-0 top-full z-[9999]

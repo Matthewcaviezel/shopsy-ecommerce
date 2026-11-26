@@ -14,6 +14,8 @@ export const ProductsData = [
     color: "white",
     price: 250000,
     aosDelay: "0",
+    description:
+      "A stylish ethnic outfit designed for everyday comfort and a timeless fashion look. Perfect for casual occasions and daily activities.",
   },
 
   {
@@ -25,6 +27,8 @@ export const ProductsData = [
     color: "red",
     price: 300000,
     aosDelay: "200",
+    description:
+      "A modern western fashion piece with a stylish design. A great choice for creating a confident and fashionable everyday look.",
   },
 
   {
@@ -36,6 +40,8 @@ export const ProductsData = [
     color: "brown",
     price: 150000,
     aosDelay: "400",
+    description:
+      "A fashionable accessory that adds a stylish touch to your everyday outfit. Designed to complement different fashion styles.",
   },
 
   {
@@ -47,6 +53,8 @@ export const ProductsData = [
     color: "yellow",
     price: 180000,
     aosDelay: "600",
+    description:
+      "A casual printed T-shirt with a comfortable design. Easy to combine with jeans, skirts, and other everyday outfits.",
   },
 
   {
@@ -58,5 +66,7 @@ export const ProductsData = [
     color: "pink",
     price: 200000,
     aosDelay: "800",
+    description:
+      "A fashionable T-shirt suitable for everyday wear. Its versatile design makes it easy to style for casual occasions.",
   },
 ];
