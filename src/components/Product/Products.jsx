@@ -1,76 +1,113 @@
-import React from "react";
+
+import React, { useState } from "react";
 import { FaStar } from "react-icons/fa";
+import { ProductsData } from "../../data/products";
 
-import Img1 from "../../assets/women/women.png";
-import Img2 from "../../assets/women/women2.png";
-import Img3 from "../../assets/women/women3.png";
-import Img4 from "../../assets/women/women4.png";
+const Products = ({
+  searchQuery = "",
+  sectionId,
+  showControls = true,
+}) => {
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
-const ProductsData = [
-  {
-    id: 1,
-    img: Img1,
-    title: "Women Ethnic",
-    rating: 5.0,
-    color: "white",
-    aosDelay: "0",
-  },
-  {
-    id: 2,
-    img: Img2,
-    title: "Women Western",
-    rating: 4.5,
-    color: "red",
-    aosDelay: "200",
-  },
-  {
-    id: 3,
-    img: Img3,
-    title: "Goggles",
-    rating: 4.7,
-    color: "brown",
-    aosDelay: "400",
-  },
-  {
-    id: 4,
-    img: Img4,
-    title: "Printed T-Shirt",
-    rating: 4.4,
-    color: "yellow",
-    aosDelay: "600",
-  },
-  {
-    id: 5,
-    img: Img2,
-    title: "Fashion T-Shirt",
-    rating: 4.5,
-    color: "pink",
-    aosDelay: "800",
-  },
-];
+  const categories = [
+    "All",
+    "Women",
+    "Men",
+    "Kids",
+    "Accessories",
+  ];
 
-const Products = () => {
+  // Filter berdasarkan kategori dan pencarian
+  const filteredProducts = ProductsData.filter((product) => {
+    const matchesCategory =
+      selectedCategory === "All" ||
+      product.category === selectedCategory;
+
+    const matchesSearch = product.title
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase());
+
+    return matchesCategory && matchesSearch;
+  });
+
+  // Format harga ke Rupiah
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(price);
+  };
+
+  // Reset kategori
+  const resetCategory = () => {
+    setSelectedCategory("All");
+  };
+
   return (
-    <div className="mt-14 mb-12">
-      <div className="container">
+    <div
+      id={sectionId}
+      className="mt-14 mb-12 scroll-mt-24"
+    >
+      <div className="container mx-auto">
 
-        {/* Header Section */}
-        <div className="text-center mb-10 max-w-[600px] mx-auto">
-          <p data-aos='fade-up' className="text-sm text-orange-500">
-            Top Selling Products for you
-          </p>
-
-          <h1 data-aos='fade-up' className="text-3xl font-bold">
+        {/* HEADER */}
+        <div className="text-center mb-8">
+          <p className="text-sm text-gray-500">
             Top Selling Products
-          </h1>
-
-          <p data-aos='fade-up' className="text-xs text-gray-400">
-            Lorem ipsum dolor sit amet
           </p>
+
+          <h1 className="text-3xl font-bold">
+            Products
+          </h1>
         </div>
 
-        {/* Body Section */}
-        <div>
+        {/* CATEGORY FILTER */}
+        {showControls && (
+          <div className="mb-10 flex flex-col items-center justify-center text-center">
+
+            {/* Title */}
+            <h2 className="text-xl font-semibold mb-5">
+              Shop By Category
+            </h2>
+
+            {/* Category Buttons */}
+            <div className="flex flex-wrap items-center justify-center gap-3 mb-5">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-full px-7 py-3 text-sm font-medium transition-all duration-300 ${
+                    selectedCategory === category
+                      ? "bg-orange-500 text-white shadow-md"
+                      : "bg-gray-100 text-gray-800 hover:bg-orange-100"
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            {/* Reset Filter */}
+            <button
+              onClick={resetCategory}
+              className="text-orange-500 hover:text-orange-700 font-medium transition-colors"
+            >
+              Reset Filter
+            </button>
+
+          </div>
+        )}
+
+        {/* PRODUCT COUNT */}
+        <div className="mb-5 text-center text-sm text-gray-500">
+          Showing {filteredProducts.length} of{" "}
+          {ProductsData.length} products
+        </div>
+
+        {/* PRODUCT LIST */}
+        {filteredProducts.length > 0 ? (
           <div
             className="
               grid grid-cols-1
@@ -79,57 +116,76 @@ const Products = () => {
               lg:grid-cols-5
               place-items-center
               gap-5
+              px-4
+              sm:px-8
+              lg:px-12
+              xl:px-16
             "
           >
-
-            {/* Card Section */}
-            {ProductsData.map((data) => (
+            {filteredProducts.map((data) => (
               <div
-                data-aos='fade-up'
-                data-aos-delay={data.aosDelay}
                 key={data.id}
-                className="space-y-3"
+                className="w-full space-y-3"
               >
                 {/* Product Image */}
                 <img
                   src={data.img}
                   alt={data.title}
-                  className="
-                    h-[220px]
-                    w-[150px]
-                    object-cover
-                    rounded-md
-                  "
+                  className="h-[220px] w-full rounded-md object-cover"
                 />
 
                 {/* Product Information */}
-                <div>
+                <div className="space-y-1">
                   <h3 className="font-semibold">
                     {data.title}
                   </h3>
 
-                  <p className="text-sm text-gray-600">
-                    {data.color}
+                  <p className="text-sm text-gray-500">
+                    {data.category} / {data.color}
                   </p>
 
-                  {/* Rating */}
+                  <p className="font-medium">
+                    {formatPrice(data.price)}
+                  </p>
+
                   <div className="flex items-center gap-1">
                     <FaStar className="text-yellow-400" />
-
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm">
                       {data.rating}
                     </span>
                   </div>
                 </div>
               </div>
             ))}
+          </div>
+        ) : (
+          /* EMPTY STATE */
+          <div className="py-12 text-center">
+            <h3 className="text-xl font-semibold mb-2">
+              No Products Found
+            </h3>
 
+            <p className="text-gray-500 mb-4">
+              Try selecting another category or search keyword.
+            </p>
+
+            <button
+              onClick={resetCategory}
+              className="rounded-full bg-orange-500 px-6 py-2 text-white hover:bg-orange-600"
+            >
+              Show All Products
+            </button>
           </div>
-          {/*view all button */}
-          <div className="flex justify-center">
-            <button className="text-center mt-10 cursor-pointer bg-orange text-white
-            py-1 px-5 rounded-md">View All Button</button>
-          </div>
+        )}
+
+        {/* VIEW ALL BUTTON */}
+        <div className="flex justify-center mt-10">
+          <button
+            onClick={resetCategory}
+            className="rounded-full border-2 border-orange-500 px-6 py-2 text-orange-500 transition-all hover:bg-orange-500 hover:text-white"
+          >
+            View All Products
+          </button>
         </div>
 
       </div>

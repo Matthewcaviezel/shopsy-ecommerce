@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { ProductsData } from "../../data/products";
 import Logo from "../../assets/logo.png";
 
 import {
@@ -24,13 +25,17 @@ const DropdownLinks = [
   { id: 3, name: "Top Rated", link: "/#services" },
 ];
 
-const Navbar = ({ handleOrderPopup }) => {
-  // Menyimpan status dark mode
+const Navbar = ({
+  handleOrderPopup,
+  searchQuery = "",
+  setSearchQuery,
+  onSelectProduct,
+}) => {
+  // Dark mode
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("theme") === "dark";
   });
 
-  // Menjalankan dark mode ketika status berubah
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add("dark");
@@ -41,17 +46,28 @@ const Navbar = ({ handleOrderPopup }) => {
     }
   }, [darkMode]);
 
+  // Filter produk berdasarkan teks pencarian
+  const searchResults = ProductsData.filter((product) =>
+    product.title
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase())
+  ).slice(0, 6);
+
+  // Ketika salah satu hasil pencarian diklik
+  const handleProductClick = (product) => {
+    if (onSelectProduct) {
+      onSelectProduct(product.title);
+    } else {
+      setSearchQuery?.(product.title);
+    }
+  };
+
   return (
-    <div
-      className="
-        relative z-40 shadow-md
-        bg-amber-400 dark:bg-gray-900
-        dark:text-white transition-colors duration-300
-      "
-    >
+    <div className="relative z-40 shadow-md bg-amber-400 dark:bg-gray-900 dark:text-white transition-colors duration-300">
+
       {/* Upper Navbar */}
       <div className="bg-amber-400 dark:bg-gray-900 px-4 py-2 sm:px-8">
-        <div className="container mx-auto flex items-center justify-between">
+        <div className="container mx-auto flex items-center justify-between gap-3">
 
           {/* Logo */}
           <div>
@@ -65,16 +81,17 @@ const Navbar = ({ handleOrderPopup }) => {
           </div>
 
           {/* Search */}
-          <div className="relative hidden group sm:block">
+          <div className="relative hidden sm:block">
             <input
               type="text"
-              placeholder="search"
+              placeholder="Search products..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery?.(e.target.value)}
               className="
                 w-[200px] rounded-full border border-gray-300
-                bg-white px-3 py-2 text-gray-800
+                bg-white px-4 py-2 pr-10 text-gray-800
                 transition-all duration-300
-                group-hover:w-[300px]
-                focus:border-orange-500 focus:outline-none
+                focus:w-[280px] focus:border-orange-500 focus:outline-none
                 dark:border-gray-600 dark:bg-gray-800 dark:text-white
               "
             />
@@ -86,16 +103,68 @@ const Navbar = ({ handleOrderPopup }) => {
                 text-gray-500 dark:text-gray-300
               "
             />
+
+            {/* Search Results Dropdown */}
+            {searchQuery.trim() !== "" && (
+              <div
+                className="
+                  absolute left-0 top-full z-[9999] mt-2
+                  max-h-[350px] w-[300px] overflow-y-auto
+                  rounded-lg border border-gray-200
+                  bg-white text-gray-800 shadow-xl
+                  dark:border-gray-700 dark:bg-gray-800 dark:text-white
+                "
+              >
+                {searchResults.length > 0 ? (
+                  searchResults.map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      onClick={() => handleProductClick(product)}
+                      className="
+                        flex w-full items-center gap-3
+                        border-b border-gray-100 p-3 text-left
+                        transition-colors hover:bg-orange-50
+                        dark:border-gray-700 dark:hover:bg-gray-700
+                      "
+                    >
+                      <img
+                        src={product.img}
+                        alt={product.title}
+                        className="
+                          h-14 w-14 flex-shrink-0 rounded-md
+                          bg-gray-100 object-cover
+                        "
+                      />
+
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">
+                          {product.title}
+                        </p>
+
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-300">
+                          Rating: {product.rating} ★
+                        </p>
+                      </div>
+                    </button>
+                  ))
+                ) : (
+                  <p className="p-4 text-sm text-gray-500 dark:text-gray-300">
+                    No products found.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Dark Mode */}
+          {/* Dark Mode Button */}
           <button
             onClick={() => setDarkMode((prev) => !prev)}
             className="
-              flex h-10 w-10 cursor-pointer items-center justify-center
-              rounded-full bg-gray-700 transition-all duration-300
-              hover:bg-gray-800
-              dark:bg-gray-600 dark:hover:bg-gray-500
+              flex h-10 w-10 flex-shrink-0 cursor-pointer
+              items-center justify-center rounded-full
+              bg-gray-700 transition-all duration-300
+              hover:bg-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500
             "
             aria-label="Toggle dark mode"
           >
@@ -110,9 +179,9 @@ const Navbar = ({ handleOrderPopup }) => {
           <button
             onClick={handleOrderPopup}
             className="
-              group flex items-center gap-2 rounded-full
-              bg-blue-900 px-3 py-2 text-white
-              transition-all duration-300 hover:bg-blue-800
+              group flex flex-shrink-0 items-center gap-2
+              rounded-full bg-blue-900 px-3 py-2
+              text-white transition-all duration-300 hover:bg-blue-800
             "
           >
             <span
@@ -170,8 +239,7 @@ const Navbar = ({ handleOrderPopup }) => {
                 className="
                   flex items-center gap-[2px] py-2
                   text-gray-700 transition-colors duration-200
-                  hover:text-orange-500
-                  group-hover:text-orange-500
+                  hover:text-orange-500 group-hover:text-orange-500
                   dark:text-gray-200 dark:hover:text-orange-400
                   dark:group-hover:text-orange-400
                 "
@@ -212,8 +280,7 @@ const Navbar = ({ handleOrderPopup }) => {
                           hover:bg-orange-500 hover:text-white
                           focus-visible:bg-orange-500
                           focus-visible:text-white focus-visible:outline-none
-                          dark:hover:bg-orange-500
-                          dark:hover:text-white
+                          dark:hover:bg-orange-500 dark:hover:text-white
                         "
                       >
                         {data.name}
