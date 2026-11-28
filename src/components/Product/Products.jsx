@@ -1,6 +1,11 @@
 
 import React, { useState } from "react";
-import { FaStar } from "react-icons/fa";
+import {
+  FaStar,
+  FaHeart,
+  FaRegHeart,
+} from "react-icons/fa";
+
 import { ProductsData } from "../../data/products";
 
 const Products = ({
@@ -8,6 +13,8 @@ const Products = ({
   sectionId,
   showControls = true,
   onSelectProduct,
+  wishlistItems = [],
+  onToggleWishlist,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -19,7 +26,7 @@ const Products = ({
     "Accessories",
   ];
 
-  // Filter kategori dan pencarian
+  // FILTER CATEGORY DAN SEARCH
   const filteredProducts = ProductsData.filter((product) => {
     const matchesCategory =
       selectedCategory === "All" ||
@@ -32,7 +39,7 @@ const Products = ({
     return matchesCategory && matchesSearch;
   });
 
-  // Format harga Rupiah
+  // FORMAT HARGA
   const formatPrice = (price) => {
     return new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -41,8 +48,16 @@ const Products = ({
     }).format(price);
   };
 
+  // RESET CATEGORY
   const resetCategory = () => {
     setSelectedCategory("All");
+  };
+
+  // CEK WISHLIST
+  const isWishlisted = (productId) => {
+    return wishlistItems.some(
+      (item) => item.id === productId
+    );
   };
 
   return (
@@ -110,47 +125,97 @@ const Products = ({
               xl:px-16
             "
           >
-            {filteredProducts.map((data) => (
-              <button
-                key={data.id}
-                type="button"
-                onClick={() => onSelectProduct?.(data)}
-                className="
-                  w-full space-y-3 text-left
-                  transition-transform duration-300
-                  hover:-translate-y-1
-                  focus:outline-none focus:ring-2
-                  focus:ring-orange-500 focus:ring-offset-2
-                "
-              >
-                <img
-                  src={data.img}
-                  alt={data.title}
-                  className="h-[220px] w-full rounded-md object-cover"
-                />
+            {filteredProducts.map((data) => {
+              const favorite = isWishlisted(data.id);
 
-                <div className="space-y-1">
-                  <h3 className="font-semibold">
-                    {data.title}
-                  </h3>
+              return (
+                <div
+                  key={data.id}
+                  className="
+                    group relative w-full
+                    space-y-3 text-left
+                    transition-transform duration-300
+                    hover:-translate-y-1
+                  "
+                >
+                  {/* PRODUCT IMAGE */}
+                  <div className="relative overflow-hidden rounded-md bg-gray-100 dark:bg-gray-800">
 
-                  <p className="text-sm text-gray-500">
-                    {data.category} / {data.color}
-                  </p>
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct?.(data)}
+                      className="block w-full focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      <img
+                        src={data.img}
+                        alt={data.title}
+                        className="h-[220px] w-full rounded-md object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </button>
 
-                  <p className="font-medium">
-                    {formatPrice(data.price)}
-                  </p>
-
-                  <div className="flex items-center gap-1">
-                    <FaStar className="text-yellow-400" />
-                    <span className="text-sm">
-                      {data.rating}
-                    </span>
+                    {/* WISHLIST BUTTON */}
+                    <button
+                      type="button"
+                      onClick={() => onToggleWishlist?.(data)}
+                      className={`
+                        absolute right-3 top-3 z-10
+                        flex h-10 w-10 items-center justify-center
+                        rounded-full bg-white shadow-md
+                        transition-all duration-300
+                        hover:scale-110
+                        ${
+                          favorite
+                            ? "text-red-500"
+                            : "text-gray-500 hover:text-red-500"
+                        }
+                      `}
+                      aria-label={
+                        favorite
+                          ? "Remove from Wishlist"
+                          : "Add to Wishlist"
+                      }
+                      title={
+                        favorite
+                          ? "Remove from Wishlist"
+                          : "Add to Wishlist"
+                      }
+                    >
+                      {favorite ? (
+                        <FaHeart className="text-lg" />
+                      ) : (
+                        <FaRegHeart className="text-lg" />
+                      )}
+                    </button>
                   </div>
+
+                  {/* PRODUCT INFORMATION */}
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct?.(data)}
+                    className="block w-full space-y-1 text-left focus:outline-none"
+                  >
+                    <h3 className="font-semibold transition-colors group-hover:text-orange-500">
+                      {data.title}
+                    </h3>
+
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {data.category} / {data.color}
+                    </p>
+
+                    <p className="font-medium">
+                      {formatPrice(data.price)}
+                    </p>
+
+                    <div className="flex items-center gap-1">
+                      <FaStar className="text-yellow-400" />
+                      <span className="text-sm">
+                        {data.rating}
+                      </span>
+                    </div>
+                  </button>
                 </div>
-              </button>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="py-12 text-center">
@@ -180,6 +245,7 @@ const Products = ({
             View All Products
           </button>
         </div>
+
       </div>
     </div>
   );

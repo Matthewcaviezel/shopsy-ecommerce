@@ -5,6 +5,7 @@ import {
   FaStar,
   FaArrowLeft,
   FaHeart,
+  FaRegHeart,
   FaShoppingBag,
   FaMinus,
   FaPlus,
@@ -18,6 +19,8 @@ const ProductDetail = ({
   onBack,
   onAddToCart,
   cartCount = 0,
+  isWishlisted = false,
+  onToggleWishlist,
 }) => {
   const [quantity, setQuantity] = useState(1);
 
@@ -46,8 +49,6 @@ const ProductDetail = ({
 
   const [activeImage, setActiveImage] = useState(product.img);
 
-  const [isWishlisted, setIsWishlisted] = useState(false);
-
   const [addedMessage, setAddedMessage] = useState(false);
 
   const formatPrice = (price) => {
@@ -58,6 +59,7 @@ const ProductDetail = ({
     }).format(price);
   };
 
+  // QUANTITY
   const increaseQuantity = () => {
     setQuantity((prev) => prev + 1);
   };
@@ -66,6 +68,7 @@ const ProductDetail = ({
     setQuantity((prev) => Math.max(1, prev - 1));
   };
 
+  // ADD TO CART
   const handleAddToCart = () => {
     onAddToCart(
       product,
@@ -86,9 +89,9 @@ const ProductDetail = ({
   return (
     <div className="min-h-screen bg-white pb-20 text-gray-900 dark:bg-gray-900 dark:text-white">
 
-      {/* TOP NAVIGATION */}
       <div className="container mx-auto px-4 pt-6">
 
+        {/* BACK BUTTON */}
         <button
           onClick={onBack}
           className="mb-8 flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-orange-500 dark:text-gray-300"
@@ -121,7 +124,6 @@ const ProductDetail = ({
 
             {/* IMAGE THUMBNAILS */}
             <div className="mt-4 flex gap-3">
-
               <button
                 onClick={() => setActiveImage(product.img)}
                 className="overflow-hidden rounded-lg border-2 border-orange-500"
@@ -132,7 +134,6 @@ const ProductDetail = ({
                   className="h-20 w-20 object-cover"
                 />
               </button>
-
             </div>
 
           </div>
@@ -152,7 +153,6 @@ const ProductDetail = ({
 
             {/* RATING */}
             <div className="mb-5 flex items-center gap-2">
-
               <div className="flex items-center gap-1 text-yellow-400">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <FaStar key={star} />
@@ -162,12 +162,10 @@ const ProductDetail = ({
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 {product.rating} / 5.0
               </span>
-
             </div>
 
             {/* PRICE */}
             <div className="mb-6 border-b border-gray-200 pb-6 dark:border-gray-700">
-
               <p className="text-3xl font-bold text-orange-500">
                 {formatPrice(product.price)}
               </p>
@@ -175,12 +173,10 @@ const ProductDetail = ({
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                 Inclusive of applicable taxes
               </p>
-
             </div>
 
             {/* DESCRIPTION */}
             <div className="mb-7">
-
               <h3 className="mb-2 font-semibold">
                 Product Description
               </h3>
@@ -189,12 +185,10 @@ const ProductDetail = ({
                 {product.description ||
                   `Discover the ${product.title} from our ${product.category} collection. Designed for everyday style and comfort, this product is a great addition to your wardrobe.`}
               </p>
-
             </div>
 
             {/* COLOR SELECTOR */}
             <div className="mb-7">
-
               <div className="mb-3 flex items-center gap-2">
                 <h3 className="font-semibold">
                   Color:
@@ -206,7 +200,6 @@ const ProductDetail = ({
               </div>
 
               <div className="flex flex-wrap gap-3">
-
                 {availableColors.map((color, index) => (
                   <button
                     key={`${color.name}-${index}`}
@@ -234,19 +227,14 @@ const ProductDetail = ({
                           : "#9ca3af",
                     }}
                   />
-
                 ))}
-
               </div>
-
             </div>
 
             {/* SIZE SELECTOR */}
             {!isAccessory && (
               <div className="mb-7">
-
                 <div className="mb-3 flex items-center justify-between">
-
                   <h3 className="font-semibold">
                     Select Size
                   </h3>
@@ -254,11 +242,9 @@ const ProductDetail = ({
                   <button className="text-sm text-orange-500">
                     Size Guide
                   </button>
-
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-
                   {availableSizes.map((size) => (
                     <button
                       key={size}
@@ -272,21 +258,17 @@ const ProductDetail = ({
                       {size}
                     </button>
                   ))}
-
                 </div>
-
               </div>
             )}
 
             {/* QUANTITY */}
             <div className="mb-7">
-
               <h3 className="mb-3 font-semibold">
                 Quantity
               </h3>
 
               <div className="flex w-fit items-center rounded-lg border border-gray-300 dark:border-gray-600">
-
                 <button
                   onClick={decreaseQuantity}
                   className="p-3 transition-colors hover:text-orange-500"
@@ -306,14 +288,13 @@ const ProductDetail = ({
                 >
                   <FaPlus size={12} />
                 </button>
-
               </div>
-
             </div>
 
             {/* ACTION BUTTONS */}
             <div className="mb-6 flex flex-col gap-3 sm:flex-row">
 
+              {/* ADD TO CART */}
               <button
                 onClick={handleAddToCart}
                 className="flex flex-1 items-center justify-center gap-3 rounded-full bg-orange-500 px-6 py-4 font-semibold text-white transition-all hover:bg-orange-600"
@@ -322,16 +303,34 @@ const ProductDetail = ({
                 Add to Cart
               </button>
 
+              {/* WISHLIST */}
               <button
-                onClick={() => setIsWishlisted((prev) => !prev)}
-                className={`flex items-center justify-center rounded-full border px-6 py-4 transition-all ${
+                onClick={onToggleWishlist}
+                className={`flex items-center justify-center gap-2 rounded-full border px-6 py-4 transition-all ${
                   isWishlisted
-                    ? "border-red-500 bg-red-50 text-red-500"
+                    ? "border-red-500 bg-red-50 text-red-500 dark:bg-red-900/20"
                     : "border-gray-300 hover:border-red-500 hover:text-red-500 dark:border-gray-600"
                 }`}
-                aria-label="Toggle wishlist"
+                aria-label={
+                  isWishlisted
+                    ? "Remove from Wishlist"
+                    : "Add to Wishlist"
+                }
+                title={
+                  isWishlisted
+                    ? "Remove from Wishlist"
+                    : "Add to Wishlist"
+                }
               >
-                <FaHeart />
+                {isWishlisted ? (
+                  <FaHeart className="text-lg" />
+                ) : (
+                  <FaRegHeart className="text-lg" />
+                )}
+
+                <span className="text-sm font-semibold">
+                  {isWishlisted ? "Saved" : "Wishlist"}
+                </span>
               </button>
 
             </div>
@@ -375,10 +374,9 @@ const ProductDetail = ({
             </div>
 
           </div>
-
         </div>
 
-        {/* PRODUCT INFORMATION SECTION */}
+        {/* PRODUCT INFORMATION */}
         <div className="mt-20 border-t border-gray-200 pt-10 dark:border-gray-700">
 
           <h2 className="mb-6 text-2xl font-bold">
@@ -419,7 +417,6 @@ const ProductDetail = ({
             </div>
 
           </div>
-
         </div>
 
       </div>

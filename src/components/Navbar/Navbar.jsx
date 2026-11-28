@@ -9,6 +9,10 @@ import {
   FaMoon,
   FaSun,
   FaCaretDown,
+  FaHeart,
+  FaUserCircle,
+  FaSignOutAlt,
+  FaChevronDown,
 } from "react-icons/fa";
 
 const Menu = [
@@ -30,12 +34,24 @@ const Navbar = ({
   setSearchQuery,
   onSelectProduct,
   cartCount = 0,
+  wishlistCount = 0,
   onCartClick,
+  onWishlistClick,
+  onHomeClick,
+
+  // AUTH PROPS
+  currentUser,
+  onLoginClick,
+  onProfileClick,
+  onLogout,
 }) => {
-  // Dark mode
+  // DARK MODE
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("theme") === "dark";
   });
+
+  // ACCOUNT DROPDOWN
+  const [accountOpen, setAccountOpen] = useState(false);
 
   useEffect(() => {
     if (darkMode) {
@@ -47,13 +63,14 @@ const Navbar = ({
     }
   }, [darkMode]);
 
-  // Search results
+  // SEARCH RESULTS
   const searchResults = ProductsData.filter((product) =>
     product.title
       .toLowerCase()
       .includes(searchQuery.trim().toLowerCase())
   ).slice(0, 6);
 
+  // FORMAT PRICE
   const formatPrice = (price) =>
     new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -61,27 +78,44 @@ const Navbar = ({
       maximumFractionDigits: 0,
     }).format(price);
 
-  // Pilih produk dari Search
+  // PILIH PRODUK DARI SEARCH
   const handleProductClick = (product) => {
     onSelectProduct?.(product);
     setSearchQuery?.("");
+  };
+
+  // BUKA PROFILE
+  const handleProfileClick = () => {
+    setAccountOpen(false);
+    onProfileClick?.();
+  };
+
+  // LOGOUT
+  const handleLogoutClick = () => {
+    setAccountOpen(false);
+    onLogout?.();
   };
 
   return (
     <div className="relative z-40 bg-amber-400 shadow-md transition-colors duration-300 dark:bg-gray-900 dark:text-white">
 
       {/* UPPER NAVBAR */}
-      <div className="bg-amber-400 px-4 py-2 dark:bg-gray-900 sm:px-8">
-        <div className="container mx-auto flex items-center justify-between gap-3">
+      <div className="bg-amber-400 px-3 py-3 dark:bg-gray-900 sm:px-8 sm:py-2">
+        <div className="container mx-auto flex items-center justify-between gap-2 sm:gap-3">
 
           {/* LOGO */}
-          <a
-            href="#"
-            className="flex items-center gap-2 text-2xl font-bold sm:text-3xl"
+          <button
+            type="button"
+            onClick={onHomeClick}
+            className="flex flex-shrink-0 items-center gap-2 text-xl font-bold sm:text-3xl"
           >
-            <img src={Logo} alt="Shopsy Logo" className="w-10" />
+            <img
+              src={Logo}
+              alt="Shopsy Logo"
+              className="w-9 sm:w-10"
+            />
             <span>Shopsy</span>
-          </a>
+          </button>
 
           {/* SEARCH */}
           <div className="relative hidden sm:block">
@@ -154,60 +188,188 @@ const Navbar = ({
             )}
           </div>
 
-          {/* DARK MODE */}
-          <button
-            onClick={() => setDarkMode((prev) => !prev)}
-            className="
-              flex h-10 w-10 flex-shrink-0 cursor-pointer
-              items-center justify-center rounded-full
-              bg-gray-700 transition-all duration-300
-              hover:bg-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500
-            "
-            aria-label="Toggle dark mode"
-          >
-            {darkMode ? (
-              <FaSun className="text-xl text-yellow-400" />
-            ) : (
-              <FaMoon className="text-xl text-white" />
-            )}
-          </button>
+          {/* NAVBAR ACTIONS */}
+          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
 
-          {/* CART BUTTON */}
-          <button
-            onClick={onCartClick}
-            className="
-              group relative flex flex-shrink-0 items-center gap-2
-              rounded-full bg-blue-900 px-3 py-2
-              text-white transition-all duration-300 hover:bg-blue-800
-            "
-            aria-label="Open shopping cart"
-          >
-            <span
+            {/* DARK MODE */}
+            <button
+              onClick={() => setDarkMode((prev) => !prev)}
               className="
-                max-w-0 overflow-hidden whitespace-nowrap
-                text-sm font-medium opacity-0
-                transition-all duration-300
-                group-hover:max-w-[60px] group-hover:opacity-100
+                flex h-9 w-9 flex-shrink-0 cursor-pointer
+                items-center justify-center rounded-full
+                bg-gray-700 transition-all duration-300
+                hover:bg-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500
+                sm:h-10 sm:w-10
               "
+              aria-label="Toggle dark mode"
             >
-              Cart
-            </span>
+              {darkMode ? (
+                <FaSun className="text-lg text-yellow-400" />
+              ) : (
+                <FaMoon className="text-lg text-white" />
+              )}
+            </button>
 
-            <FaShoppingCart className="text-lg" />
+            {/* WISHLIST BUTTON */}
+            <button
+              onClick={onWishlistClick}
+              className="
+                group relative flex h-9 w-9 flex-shrink-0
+                items-center justify-center rounded-full
+                bg-white text-red-500 shadow-sm
+                transition-all duration-300 hover:bg-red-50
+                sm:h-10 sm:w-auto sm:gap-2 sm:px-3
+              "
+              aria-label="Open Wishlist"
+              title="Wishlist"
+            >
+              <FaHeart className="text-lg transition-transform group-hover:scale-110" />
 
-            {cartCount > 0 && (
+              <span className="hidden text-sm font-medium sm:inline">
+                Wishlist
+              </span>
+
+              {wishlistCount > 0 && (
+                <span
+                  className="
+                    absolute -right-2 -top-2 flex h-5 min-w-5
+                    items-center justify-center rounded-full
+                    bg-red-500 px-1 text-xs font-bold text-white
+                    ring-2 ring-amber-400 dark:ring-gray-900
+                  "
+                >
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
+            </button>
+
+            {/* CART BUTTON */}
+            <button
+              onClick={onCartClick}
+              className="
+                group relative flex flex-shrink-0 items-center gap-2
+                rounded-full bg-blue-900 px-3 py-2
+                text-white transition-all duration-300 hover:bg-blue-800
+              "
+              aria-label="Open shopping cart"
+            >
               <span
                 className="
-                  absolute -right-2 -top-2 flex h-5 min-w-5
-                  items-center justify-center rounded-full
-                  bg-red-500 px-1 text-xs font-bold text-white
-                  ring-2 ring-amber-400 dark:ring-gray-900
+                  max-w-0 overflow-hidden whitespace-nowrap
+                  text-sm font-medium opacity-0
+                  transition-all duration-300
+                  group-hover:max-w-[60px] group-hover:opacity-100
+                  sm:max-w-[60px] sm:opacity-100
                 "
               >
-                {cartCount > 99 ? "99+" : cartCount}
+                Cart
               </span>
+
+              <FaShoppingCart className="text-lg" />
+
+              {cartCount > 0 && (
+                <span
+                  className="
+                    absolute -right-2 -top-2 flex h-5 min-w-5
+                    items-center justify-center rounded-full
+                    bg-red-500 px-1 text-xs font-bold text-white
+                    ring-2 ring-amber-400 dark:ring-gray-900
+                  "
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </button>
+
+            {/* LOGIN / USER ACCOUNT */}
+            {!currentUser ? (
+              <button
+                onClick={onLoginClick}
+                className="
+                  flex flex-shrink-0 items-center gap-2
+                  rounded-full bg-white px-3 py-2
+                  text-sm font-semibold text-gray-800
+                  shadow-sm transition hover:bg-orange-50
+                  sm:px-4
+                "
+              >
+                <FaUserCircle className="text-lg text-orange-500" />
+                <span>Login</span>
+              </button>
+            ) : (
+              <div className="relative">
+                <button
+                  onClick={() => setAccountOpen((prev) => !prev)}
+                  className="
+                    flex max-w-[145px] items-center gap-2
+                    rounded-full bg-white px-3 py-2
+                    text-sm font-semibold text-gray-800
+                    shadow-sm transition hover:bg-orange-50
+                    sm:max-w-[190px] sm:px-4
+                  "
+                >
+                  <FaUserCircle className="flex-shrink-0 text-lg text-orange-500" />
+
+                  <span className="truncate">
+                    {currentUser.name?.split(" ")[0] || "Account"}
+                  </span>
+
+                  <FaChevronDown
+                    className={`flex-shrink-0 text-xs transition-transform ${
+                      accountOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {accountOpen && (
+                  <div
+                    className="
+                      absolute right-0 top-full z-[9999] mt-2
+                      w-52 overflow-hidden rounded-xl
+                      border border-gray-200 bg-white
+                      text-gray-800 shadow-xl
+                      dark:border-gray-700 dark:bg-gray-800 dark:text-white
+                    "
+                  >
+                    <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-700">
+                      <p className="truncate text-sm font-semibold">
+                        {currentUser.name}
+                      </p>
+                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                        {currentUser.email}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={handleProfileClick}
+                      className="
+                        flex w-full items-center gap-3 px-4 py-3
+                        text-left text-sm transition
+                        hover:bg-orange-50 hover:text-orange-500
+                        dark:hover:bg-gray-700
+                      "
+                    >
+                      <FaUserCircle />
+                      My Profile
+                    </button>
+
+                    <button
+                      onClick={handleLogoutClick}
+                      className="
+                        flex w-full items-center gap-3 px-4 py-3
+                        text-left text-sm text-red-500 transition
+                        hover:bg-red-50 dark:hover:bg-gray-700
+                      "
+                    >
+                      <FaSignOutAlt />
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
-          </button>
+
+          </div>
         </div>
       </div>
 
@@ -224,6 +386,11 @@ const Navbar = ({
               <li key={data.id}>
                 <a
                   href={data.link}
+                  onClick={
+                    data.name === "Home"
+                      ? onHomeClick
+                      : undefined
+                  }
                   className="
                     inline-block text-sm font-medium
                     text-gray-700 transition-colors duration-200
