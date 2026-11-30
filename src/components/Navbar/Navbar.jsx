@@ -1,463 +1,456 @@
-
-import { useEffect, useState } from "react";
-import { ProductsData } from "../../data/products";
-import Logo from "../../assets/logo.png";
-
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
+  FaBars,
+  FaTimes,
   FaSearch,
   FaShoppingCart,
-  FaMoon,
-  FaSun,
-  FaCaretDown,
   FaHeart,
-  FaUserCircle,
-  FaSignOutAlt,
-  FaChevronDown,
+  FaBoxOpen,
+  FaBell,
+  FaSun,
+  FaMoon,
+  FaUser,
+  FaTrash,
+  FaCheck,
+  FaHome,
 } from "react-icons/fa";
-
-const Menu = [
-  { id: 1, name: "Home", link: "/#" },
-  { id: 2, name: "Top Rated", link: "/#services" },
-  { id: 3, name: "Kids Wear", link: "/#" },
-  { id: 4, name: "Mens Wear", link: "/#" },
-  { id: 5, name: "Electronics", link: "/#" },
-];
-
-const DropdownLinks = [
-  { id: 1, name: "Trending Products", link: "/#" },
-  { id: 2, name: "Best Selling", link: "/#" },
-  { id: 3, name: "Top Rated", link: "/#services" },
-];
 
 const Navbar = ({
   searchQuery = "",
-  setSearchQuery,
+  setSearchQuery = () => {},
   onSelectProduct,
   cartCount = 0,
   wishlistCount = 0,
-  onCartClick,
-  onWishlistClick,
-  onHomeClick,
-
-  // AUTH PROPS
-  currentUser,
-  onLoginClick,
-  onProfileClick,
-  onLogout,
+  onCartClick = () => {},
+  onWishlistClick = () => {},
+  onHomeClick = () => {},
+  onMyOrdersClick = () => {},
+  notifications = [],
+  unreadCount = 0,
+  onMarkAsRead = () => {},
+  onMarkAllAsRead = () => {},
+  onDeleteNotification = () => {},
+  onClearNotifications = () => {},
+  onNotificationClick = () => {},
 }) => {
-  // DARK MODE
+  const navigate = useNavigate();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("theme") === "dark";
+    if (typeof window === "undefined") return false;
+
+    return (
+      localStorage.getItem("shopsy-theme") === "dark" ||
+      document.documentElement.classList.contains("dark")
+    );
   });
 
-  // ACCOUNT DROPDOWN
-  const [accountOpen, setAccountOpen] = useState(false);
-
+  // Sinkronisasi Dark Mode dengan seluruh website
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
+      localStorage.setItem("shopsy-theme", "dark");
     } else {
       document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+      localStorage.setItem("shopsy-theme", "light");
     }
   }, [darkMode]);
 
-  // SEARCH RESULTS
-  const searchResults = ProductsData.filter((product) =>
-    product.title
-      .toLowerCase()
-      .includes(searchQuery.trim().toLowerCase())
-  ).slice(0, 6);
+  const handleSearch = (event) => {
+    event.preventDefault();
 
-  // FORMAT PRICE
-  const formatPrice = (price) =>
-    new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(price);
-
-  // PILIH PRODUK DARI SEARCH
-  const handleProductClick = (product) => {
-    onSelectProduct?.(product);
-    setSearchQuery?.("");
+    // Kembali ke halaman toko agar hasil filter produk terlihat
+    onHomeClick();
+    setMobileMenuOpen(false);
   };
 
-  // BUKA PROFILE
-  const handleProfileClick = () => {
-    setAccountOpen(false);
-    onProfileClick?.();
+  const handleHome = () => {
+    onHomeClick();
+    setMobileMenuOpen(false);
   };
 
-  // LOGOUT
-  const handleLogoutClick = () => {
-    setAccountOpen(false);
-    onLogout?.();
+  const handleMyOrders = () => {
+    onMyOrdersClick();
+    setMobileMenuOpen(false);
+    setNotificationOpen(false);
+  };
+
+  const handleWishlist = () => {
+    onWishlistClick();
+    setMobileMenuOpen(false);
+  };
+
+  const handleCart = () => {
+    onCartClick();
+    setMobileMenuOpen(false);
+  };
+
+  const handleProfile = () => {
+    navigate("/profile");
+    setMobileMenuOpen(false);
+  };
+
+  const handleNotification = (notification) => {
+    if (!notification.read) {
+      onMarkAsRead(notification.id);
+    }
+
+    onNotificationClick(notification);
+    setNotificationOpen(false);
+    setMobileMenuOpen(false);
+  };
+
+  const formatNotificationDate = (date) => {
+    if (!date) return "";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) return "";
+
+    return parsedDate.toLocaleString("id-ID", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   return (
-    <div className="relative z-40 bg-amber-400 shadow-md transition-colors duration-300 dark:bg-gray-900 dark:text-white">
-
-      {/* UPPER NAVBAR */}
-      <div className="bg-amber-400 px-3 py-3 dark:bg-gray-900 sm:px-8 sm:py-2">
-        <div className="container mx-auto flex items-center justify-between gap-2 sm:gap-3">
+    <nav className="sticky top-0 z-[100] w-full border-b border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex min-h-[76px] items-center justify-between gap-4">
 
           {/* LOGO */}
           <button
             type="button"
-            onClick={onHomeClick}
-            className="flex flex-shrink-0 items-center gap-2 text-xl font-bold sm:text-3xl"
+            onClick={handleHome}
+            className="shrink-0 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white"
           >
-            <img
-              src={Logo}
-              alt="Shopsy Logo"
-              className="w-9 sm:w-10"
-            />
-            <span>Shopsy</span>
+            SHOP<span className="text-orange-500">SY.</span>
           </button>
 
-          {/* SEARCH */}
-          <div className="relative hidden sm:block">
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery?.(e.target.value)}
-              className="
-                w-[200px] rounded-full border border-gray-300
-                bg-white px-4 py-2 pr-10 text-gray-800
-                transition-all duration-300
-                focus:w-[280px] focus:border-orange-500 focus:outline-none
-                dark:border-gray-600 dark:bg-gray-800 dark:text-white
-              "
-            />
-
-            <FaSearch className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-300" />
-
-            {searchQuery.trim() !== "" && (
-              <div
-                className="
-                  absolute left-0 top-full z-[9999] mt-2
-                  max-h-[350px] w-[300px] overflow-y-auto
-                  rounded-lg border border-gray-200
-                  bg-white text-gray-800 shadow-xl
-                  dark:border-gray-700 dark:bg-gray-800 dark:text-white
-                "
-              >
-                {searchResults.length > 0 ? (
-                  searchResults.map((product) => (
-                    <button
-                      key={product.id}
-                      type="button"
-                      onClick={() => handleProductClick(product)}
-                      className="
-                        flex w-full items-center gap-3
-                        border-b border-gray-100 p-3 text-left
-                        transition-colors hover:bg-orange-50
-                        dark:border-gray-700 dark:hover:bg-gray-700
-                      "
-                    >
-                      <img
-                        src={product.img}
-                        alt={product.title}
-                        className="h-14 w-14 flex-shrink-0 rounded-md bg-gray-100 object-cover"
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">
-                          {product.title}
-                        </p>
-
-                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-300">
-                          {product.category}
-                        </p>
-
-                        <p className="mt-1 text-sm font-medium text-orange-500">
-                          {formatPrice(product.price)}
-                        </p>
-                      </div>
-                    </button>
-                  ))
-                ) : (
-                  <p className="p-4 text-sm text-gray-500 dark:text-gray-300">
-                    No products found.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* NAVBAR ACTIONS */}
-          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
-
-            {/* DARK MODE */}
+          {/* DESKTOP MENU */}
+          <div className="hidden items-center gap-6 lg:flex">
             <button
-              onClick={() => setDarkMode((prev) => !prev)}
-              className="
-                flex h-9 w-9 flex-shrink-0 cursor-pointer
-                items-center justify-center rounded-full
-                bg-gray-700 transition-all duration-300
-                hover:bg-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500
-                sm:h-10 sm:w-10
-              "
-              aria-label="Toggle dark mode"
+              type="button"
+              onClick={handleHome}
+              className="flex items-center gap-2 text-sm font-medium text-gray-700 transition hover:text-orange-500 dark:text-gray-200"
             >
-              {darkMode ? (
-                <FaSun className="text-lg text-yellow-400" />
-              ) : (
-                <FaMoon className="text-lg text-white" />
-              )}
+              <FaHome />
+              Home
             </button>
 
-            {/* WISHLIST BUTTON */}
             <button
-              onClick={onWishlistClick}
-              className="
-                group relative flex h-9 w-9 flex-shrink-0
-                items-center justify-center rounded-full
-                bg-white text-red-500 shadow-sm
-                transition-all duration-300 hover:bg-red-50
-                sm:h-10 sm:w-auto sm:gap-2 sm:px-3
-              "
-              aria-label="Open Wishlist"
-              title="Wishlist"
+              type="button"
+              onClick={handleMyOrders}
+              className="flex items-center gap-2 text-sm font-semibold text-gray-700 transition hover:text-orange-500 dark:text-gray-200"
             >
-              <FaHeart className="text-lg transition-transform group-hover:scale-110" />
+              <FaBoxOpen />
+              My Orders
+            </button>
 
-              <span className="hidden text-sm font-medium sm:inline">
-                Wishlist
-              </span>
-
+            <button
+              type="button"
+              onClick={handleWishlist}
+              className="flex items-center gap-2 text-sm font-medium text-gray-700 transition hover:text-orange-500 dark:text-gray-200"
+            >
+              <FaHeart />
+              Wishlist
               {wishlistCount > 0 && (
-                <span
-                  className="
-                    absolute -right-2 -top-2 flex h-5 min-w-5
-                    items-center justify-center rounded-full
-                    bg-red-500 px-1 text-xs font-bold text-white
-                    ring-2 ring-amber-400 dark:ring-gray-900
-                  "
-                >
-                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs text-white">
+                  {wishlistCount}
                 </span>
               )}
             </button>
+          </div>
 
-            {/* CART BUTTON */}
-            <button
-              onClick={onCartClick}
-              className="
-                group relative flex flex-shrink-0 items-center gap-2
-                rounded-full bg-blue-900 px-3 py-2
-                text-white transition-all duration-300 hover:bg-blue-800
-              "
-              aria-label="Open shopping cart"
-            >
-              <span
-                className="
-                  max-w-0 overflow-hidden whitespace-nowrap
-                  text-sm font-medium opacity-0
-                  transition-all duration-300
-                  group-hover:max-w-[60px] group-hover:opacity-100
-                  sm:max-w-[60px] sm:opacity-100
-                "
+          {/* SEARCH */}
+          <form
+            onSubmit={handleSearch}
+            className="hidden max-w-sm flex-1 md:flex"
+          >
+            <div className="relative w-full">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(event) =>
+                  setSearchQuery(event.target.value)
+                }
+                placeholder="Search products..."
+                className="w-full rounded-full border border-gray-200 bg-gray-100 py-2.5 pl-4 pr-11 text-sm text-gray-900 outline-none transition focus:border-orange-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:focus:bg-gray-800"
+              />
+
+              <button
+                type="submit"
+                aria-label="Search products"
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 transition hover:bg-orange-500 hover:text-white"
               >
-                Cart
-              </span>
+                <FaSearch />
+              </button>
+            </div>
+          </form>
 
+          {/* RIGHT ACTIONS */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+
+            {/* CART */}
+            <button
+              type="button"
+              onClick={handleCart}
+              aria-label="Shopping cart"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
+            >
               <FaShoppingCart className="text-lg" />
 
               {cartCount > 0 && (
-                <span
-                  className="
-                    absolute -right-2 -top-2 flex h-5 min-w-5
-                    items-center justify-center rounded-full
-                    bg-red-500 px-1 text-xs font-bold text-white
-                    ring-2 ring-amber-400 dark:ring-gray-900
-                  "
-                >
-                  {cartCount > 99 ? "99+" : cartCount}
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
+                  {cartCount}
                 </span>
               )}
             </button>
 
-            {/* LOGIN / USER ACCOUNT */}
-            {!currentUser ? (
+            {/* NOTIFICATIONS */}
+            <div className="relative">
               <button
-                onClick={onLoginClick}
-                className="
-                  flex flex-shrink-0 items-center gap-2
-                  rounded-full bg-white px-3 py-2
-                  text-sm font-semibold text-gray-800
-                  shadow-sm transition hover:bg-orange-50
-                  sm:px-4
-                "
+                type="button"
+                onClick={() =>
+                  setNotificationOpen((prev) => !prev)
+                }
+                aria-label="Notifications"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
               >
-                <FaUserCircle className="text-lg text-orange-500" />
-                <span>Login</span>
-              </button>
-            ) : (
-              <div className="relative">
-                <button
-                  onClick={() => setAccountOpen((prev) => !prev)}
-                  className="
-                    flex max-w-[145px] items-center gap-2
-                    rounded-full bg-white px-3 py-2
-                    text-sm font-semibold text-gray-800
-                    shadow-sm transition hover:bg-orange-50
-                    sm:max-w-[190px] sm:px-4
-                  "
-                >
-                  <FaUserCircle className="flex-shrink-0 text-lg text-orange-500" />
+                <FaBell className="text-lg" />
 
-                  <span className="truncate">
-                    {currentUser.name?.split(" ")[0] || "Account"}
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                    {unreadCount}
                   </span>
+                )}
+              </button>
 
-                  <FaChevronDown
-                    className={`flex-shrink-0 text-xs transition-transform ${
-                      accountOpen ? "rotate-180" : ""
-                    }`}
+              {notificationOpen && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Close notifications"
+                    onClick={() => setNotificationOpen(false)}
+                    className="fixed inset-0 z-[101] cursor-default"
                   />
-                </button>
 
-                {accountOpen && (
-                  <div
-                    className="
-                      absolute right-0 top-full z-[9999] mt-2
-                      w-52 overflow-hidden rounded-xl
-                      border border-gray-200 bg-white
-                      text-gray-800 shadow-xl
-                      dark:border-gray-700 dark:bg-gray-800 dark:text-white
-                    "
-                  >
-                    <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-700">
-                      <p className="truncate text-sm font-semibold">
-                        {currentUser.name}
-                      </p>
-                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-                        {currentUser.email}
-                      </p>
+                  <div className="absolute right-0 top-12 z-[102] w-[min(350px,calc(100vw-32px))] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+                    <div className="flex items-center justify-between border-b border-gray-100 p-4 dark:border-gray-700">
+                      <div>
+                        <h3 className="font-bold text-gray-900 dark:text-white">
+                          Notifications
+                        </h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {unreadCount} unread notifications
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={onMarkAllAsRead}
+                        className="text-xs font-semibold text-orange-500 hover:text-orange-600"
+                      >
+                        Mark all read
+                      </button>
                     </div>
 
-                    <button
-                      onClick={handleProfileClick}
-                      className="
-                        flex w-full items-center gap-3 px-4 py-3
-                        text-left text-sm transition
-                        hover:bg-orange-50 hover:text-orange-500
-                        dark:hover:bg-gray-700
-                      "
-                    >
-                      <FaUserCircle />
-                      My Profile
-                    </button>
+                    <div className="max-h-80 overflow-y-auto">
+                      {notifications.length > 0 ? (
+                        notifications.map((notification) => (
+                          <div
+                            key={notification.id}
+                            className={`flex gap-3 border-b border-gray-100 p-3 last:border-0 dark:border-gray-700 ${
+                              !notification.read
+                                ? "bg-orange-50/70 dark:bg-orange-900/10"
+                                : ""
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleNotification(notification)
+                              }
+                              className="min-w-0 flex-1 text-left"
+                            >
+                              <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                                {notification.title || "Notification"}
+                              </p>
 
-                    <button
-                      onClick={handleLogoutClick}
-                      className="
-                        flex w-full items-center gap-3 px-4 py-3
-                        text-left text-sm text-red-500 transition
-                        hover:bg-red-50 dark:hover:bg-gray-700
-                      "
-                    >
-                      <FaSignOutAlt />
-                      Logout
-                    </button>
+                              <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                                {notification.message || ""}
+                              </p>
+
+                              <p className="mt-1 text-[11px] text-gray-400">
+                                {formatNotificationDate(
+                                  notification.date
+                                )}
+                              </p>
+                            </button>
+
+                            <button
+                              type="button"
+                              aria-label="Delete notification"
+                              onClick={() =>
+                                onDeleteNotification(notification.id)
+                              }
+                              className="h-8 w-8 shrink-0 rounded-full text-gray-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-gray-700"
+                            >
+                              <FaTrash className="mx-auto text-xs" />
+                            </button>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="px-4 py-10 text-center">
+                          <FaBell className="mx-auto mb-3 text-2xl text-gray-300" />
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            No notifications yet
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {notifications.length > 0 && (
+                      <div className="border-t border-gray-100 p-3 dark:border-gray-700">
+                        <button
+                          type="button"
+                          onClick={onClearNotifications}
+                          className="w-full text-center text-xs font-semibold text-red-500 hover:text-red-600"
+                        >
+                          Clear all notifications
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
+                </>
+              )}
+            </div>
 
+            {/* DARK MODE */}
+            <button
+              type="button"
+              onClick={() => setDarkMode((prev) => !prev)}
+              aria-label="Toggle dark mode"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
+            >
+              {darkMode ? (
+                <FaSun className="text-lg" />
+              ) : (
+                <FaMoon className="text-lg" />
+              )}
+            </button>
+
+            {/* PROFILE */}
+            <button
+              type="button"
+              onClick={handleProfile}
+              aria-label="My profile"
+              className="hidden h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-700 transition hover:bg-orange-100 hover:text-orange-500 dark:bg-gray-800 dark:text-gray-200 sm:flex"
+            >
+              <FaUser />
+            </button>
+
+            {/* MOBILE MENU BUTTON */}
+            <button
+              type="button"
+              onClick={() =>
+                setMobileMenuOpen((prev) => !prev)
+              }
+              aria-label="Toggle menu"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800 lg:hidden"
+            >
+              {mobileMenuOpen ? (
+                <FaTimes className="text-xl" />
+              ) : (
+                <FaBars className="text-xl" />
+              )}
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* LOWER NAVBAR */}
-      <div
-        data-aos="zoom-in"
-        className="border-t border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
-      >
-        <div className="container mx-auto">
-          <ul className="hidden items-center justify-center gap-8 py-2 sm:flex">
+        {/* MOBILE SEARCH */}
+        <form
+          onSubmit={handleSearch}
+          className="pb-3 md:hidden"
+        >
+          <div className="relative">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(event) =>
+                setSearchQuery(event.target.value)
+              }
+              placeholder="Search products..."
+              className="w-full rounded-full border border-gray-200 bg-gray-100 py-2.5 pl-4 pr-11 text-sm text-gray-900 outline-none focus:border-orange-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
 
-            {/* MAIN MENU */}
-            {Menu.map((data) => (
-              <li key={data.id}>
-                <a
-                  href={data.link}
-                  onClick={
-                    data.name === "Home"
-                      ? onHomeClick
-                      : undefined
-                  }
-                  className="
-                    inline-block text-sm font-medium
-                    text-gray-700 transition-colors duration-200
-                    hover:text-orange-500
-                    dark:text-gray-200 dark:hover:text-orange-400
-                  "
-                >
-                  {data.name}
-                </a>
-              </li>
-            ))}
+            <button
+              type="submit"
+              aria-label="Search products"
+              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 hover:bg-orange-500 hover:text-white"
+            >
+              <FaSearch />
+            </button>
+          </div>
+        </form>
 
-            {/* TRENDING DROPDOWN */}
-            <li className="group relative cursor-pointer">
-              <a
-                href="#"
-                className="
-                  flex items-center gap-[2px] py-2
-                  text-gray-700 transition-colors duration-200
-                  hover:text-orange-500 group-hover:text-orange-500
-                  dark:text-gray-200 dark:hover:text-orange-400
-                  dark:group-hover:text-orange-400
-                "
+        {/* MOBILE MENU */}
+        {mobileMenuOpen && (
+          <div className="border-t border-gray-200 py-3 dark:border-gray-700 lg:hidden">
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={handleHome}
+                className="flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
               >
-                Trending Products
-                <FaCaretDown className="transition-transform duration-200 group-hover:rotate-180" />
-              </a>
+                <FaHome />
+                Home
+              </button>
 
-              <div
-                className="
-                  invisible absolute left-0 top-full z-[9999]
-                  w-[180px] translate-y-2 rounded-md
-                  bg-white p-2 text-gray-800 opacity-0 shadow-md
-                  transition-all duration-200
-                  group-hover:visible group-hover:translate-y-0
-                  group-hover:opacity-100
-                  group-focus-within:visible
-                  group-focus-within:translate-y-0
-                  group-focus-within:opacity-100
-                  dark:bg-gray-900 dark:text-white
-                "
+              <button
+                type="button"
+                onClick={handleMyOrders}
+                className="flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
               >
-                <ul>
-                  {DropdownLinks.map((data) => (
-                    <li key={data.id}>
-                      <a
-                        href={data.link}
-                        className="
-                          block w-full rounded-md p-2
-                          transition-colors duration-200
-                          hover:bg-orange-500 hover:text-white
-                          focus-visible:bg-orange-500
-                          focus-visible:text-white focus-visible:outline-none
-                          dark:hover:bg-orange-500 dark:hover:text-white
-                        "
-                      >
-                        {data.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          </ul>
-        </div>
+                <FaBoxOpen />
+                My Orders
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWishlist}
+                className="flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
+              >
+                <FaHeart />
+                Wishlist ({wishlistCount})
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCart}
+                className="flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
+              >
+                <FaShoppingCart />
+                Shopping Cart ({cartCount})
+              </button>
+
+              <button
+                type="button"
+                onClick={handleProfile}
+                className="flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-500 dark:text-gray-200 dark:hover:bg-gray-800"
+              >
+                <FaUser />
+                My Profile
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </nav>
   );
 };
 
